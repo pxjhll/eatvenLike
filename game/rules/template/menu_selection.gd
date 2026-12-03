@@ -35,7 +35,10 @@ static func compile(raw: Variant, menu: Dictionary) -> Dictionary:
 			members[dish] = true
 		groups[group.id] = true
 	for stage in result.stages:
-		if not stage is Dictionary or stage.size()!=2 or not (stage.get("interval") is float or stage.get("interval") is int) or not is_finite(float(stage.interval)) or stage.interval <= 0.0 or not stage.get("weights") is Dictionary or stage.weights.is_empty(): return _error("invalid menu stage")
+		if not stage is Dictionary or not (stage.get("interval") is float or stage.get("interval") is int) or not is_finite(float(stage.interval)) or stage.interval <= 0.0 or not stage.get("weights") is Dictionary or stage.weights.is_empty(): return _error("invalid menu stage")
+		for key in stage:
+			if key not in ["interval","weights","pattern"]: return _error("unsupported menu stage parameter: "+str(key))
+		if stage.has("pattern") and stage.pattern not in Sampling.ARRIVAL_PATTERNS: return _error("invalid stage arrival pattern")
 		var total := 0.0
 		for key in stage.weights:
 			var weight: Variant = stage.weights[key]

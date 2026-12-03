@@ -111,9 +111,10 @@ func _advance_arrivals(dt: float) -> String:
 	while arrivals.due():
 		count += 1
 		if count > 10000: return "arrival schedule exceeds supported events per step"
-		var interval: float = _policy.selection.stages[owner.stage_index].interval if _policy.has("selection") else _policy.arrivals.interval
+		var cadence: Dictionary = _policy.selection.stages[owner.stage_index] if _policy.has("selection") else _policy.arrivals
+		var interval: float = cadence.interval
 		var mean := Numbers.flow_interval(interval, flow_multiplier(), owner.tune)
-		error = arrivals.schedule_next(mean, owner.rng)
+		error = arrivals.schedule_next(mean, owner.rng, cadence.get("pattern", ""))
 		if not error.is_empty(): return error
 		error = _automatic_arrival()
 		if error not in ["", "queue full"]: return error

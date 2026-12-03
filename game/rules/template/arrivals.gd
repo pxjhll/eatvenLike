@@ -20,7 +20,7 @@ static func compile(raw: Dictionary, menu: Dictionary, capacity: int = -1, selec
 	for key in raw:
 		if not result.has(key): return _error("unsupported arrival parameter: " + str(key))
 		result[key] = raw[key].duplicate(true) if raw[key] is Array or raw[key] is Dictionary else raw[key]
-	if result.pattern not in ["fixed", "exponential"]: return _error("unsupported arrival pattern")
+	if result.pattern not in Sampling.ARRIVAL_PATTERNS: return _error("unsupported arrival pattern")
 	for key in ["interval", "first_delay"]:
 		if not (result[key] is int or result[key] is float) or not is_finite(float(result[key])) or result[key] < 0.0: return _error("invalid arrival duration")
 		result[key] = float(result[key])
@@ -57,9 +57,9 @@ func advance(dt: float) -> String:
 func due() -> bool:
 	return _state.open and float(_state.left) <= 0.000001
 
-func schedule_next(mean: float, rng: RandomNumberGenerator) -> String:
+func schedule_next(mean: float, rng: RandomNumberGenerator, pattern: String = "") -> String:
 	if not due() or not is_finite(mean) or mean <= 0.0: return "invalid next arrival interval"
-	_state.left += Sampling.interval(_definition.pattern, mean, rng)
+	_state.left += Sampling.interval(_definition.pattern if pattern.is_empty() else pattern, mean, rng)
 	_state.attempts += 1
 	return ""
 

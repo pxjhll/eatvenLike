@@ -42,7 +42,7 @@ static func _tunable(path: Array) -> bool:
 	if path.size()==4 and path.slice(0,3)==["service","selection","flow"]: return path[3] in ["per_extra_flavor","per_level"]
 	if path.size()==3 and path.slice(0,2)==["service","flyers"]: return path[2] in ["count","cooldown","gap","first_delay","seconds"]
 	if path == ["service","selection","addon","share"]: return true
-	if path == ["service","selection","stages","[]","interval"]: return true
+	if path.size() == 5 and path.slice(0,4) == ["service","selection","stages","[]"]: return path[4] in ["interval","pattern"]
 	if path.size() == 6 and path.slice(0,5) == ["service","selection","stages","[]","weights"]: return true
 	if path.size() == 5 and path.slice(0,4) == ["service","customization","options","[]"]: return path[4] in ["share","price_mult"]
 	# Retaining a part in place changes dispatch, but the recipe and saved stock still bind to the same nodes.

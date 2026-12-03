@@ -112,6 +112,9 @@ func _check_legacy_progress(owner: ShopRules, before: Dictionary) -> void:
 		if key=="stage_index" and owner.shop==STIRFRY:
 			check_eq(after.outer.stage_index,owner.shop.stages.size()-1,"old final stage maps to the new final stage")
 			continue
+		if key=="levels" and owner.shop==PANCAKE:
+			check_eq(after.outer.levels,before.levels.merged({"bag":1}),"existing levels survive with the new line upgrade available at base level")
+			continue
 		if key=="levels" and owner.shop==STIRFRY:
 			var expected: Dictionary = before.levels.duplicate()
 			expected.erase("plating")
