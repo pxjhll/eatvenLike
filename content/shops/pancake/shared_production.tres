@@ -1494,6 +1494,7 @@ service = {
 "order": ["soy", "plain", "guozi", "ham", "floss", "bacon", "family"],
 "stages": [{
 "interval": 10.0,
+"pattern": "uniform",
 "weights": Dictionary[String, float]({
 "soy": 1.0
 })

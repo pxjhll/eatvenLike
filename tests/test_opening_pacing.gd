@@ -93,3 +93,20 @@ func test_authored_long_counter_work_retains_its_timer_and_visible_progress() ->
 			check(worker.display_progress>=0.0,"meaningful long counter work still displays progress")
 			return
 	check(false,"long finishing action was exercised")
+
+func test_pancake_opening_intervals_stay_bounded_and_late_demand_keeps_its_original_pattern() -> void:
+	var r := _opened("pancake")
+	var policy: Dictionary = r.runtime._definition.service
+	check_eq(policy.arrivals.pattern,"exponential","ordinary high-traffic arrival timing is retained")
+	for stage in policy.selection.stages.slice(1):
+		check(not stage.has("pattern"),"later stages inherit the ordinary random clock")
+	check_eq(policy.selection.stages.back().interval,4.5,"late demand stays at the original mean")
+	var clock: RefCounted = r.runtime.service.arrivals
+	var attempts := 0
+	for tick in 1200:
+		r.step(0.1)
+		var state: Dictionary = clock.snapshot()
+		if state.attempts == attempts: continue
+		attempts = state.attempts
+		check(float(state.left)>=4.9 and float(state.left)<=15.0,"next opening arrival is within 5–15 seconds, allowing one simulation step")
+	check(attempts>=8,"observed multiple natural arrivals without flyers")

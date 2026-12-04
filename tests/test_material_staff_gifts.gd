@@ -43,20 +43,20 @@ func test_machine_purchase_waits_for_the_material_box_and_gift_is_free_and_once(
 		check(rules.runtime_error.is_empty(),"new team runs without runtime errors")
 		check(int(rules.sold_by_dish[case.dish])>0,"the gifted team actually produces and sells its first kitchen dish")
 
-func test_first_shop_final_slot_accepts_five_workers_at_existing_paid_tiers() -> void:
+func test_first_shop_final_slot_accepts_six_workers_at_existing_paid_tiers() -> void:
 	var shop: SpecShop = load("res://content/shops/pancake/shop.tres")
 	var rules := _open(shop,"rear_equipment")
 	check_eq(rules.unlock_box("flour"),"","receive the first helper")
 	for station in ["fryer","topping"]: check_eq(rules.unlock(station),"","open the next machine")
 	check_eq(rules.staff_slots(),4,"before bagging there are four places")
 	check_eq(rules.unlock("bag"),"","open bagging")
-	check_eq(rules.staff_slots(),5,"bagging opens the fifth place")
-	for price in [30,100,200]:
+	check_eq(rules.staff_slots(),6,"bagging opens the last two places")
+	for price in [30,100,200,300]:
 		check_eq(rules.hire_cost(),price,"paid hiring retains its existing cost")
 		check_eq(rules.hire(),"","hire into a real available place")
-	check_eq(rules.workers.size(),5,"all five places can be filled")
-	check(not rules.hire().is_empty(),"cannot hire beyond five places")
-	check_eq(rules.load_dict(rules.to_dict()),"","five employees restore normally")
+	check_eq(rules.workers.size(),6,"all six places can be filled")
+	check(not rules.hire().is_empty(),"cannot hire beyond six places")
+	check_eq(rules.load_dict(rules.to_dict()),"","six employees restore normally")
 
 func test_prebought_staff_keeps_the_gift_until_the_next_slot_opens() -> void:
 	var shop: SpecShop = load("res://content/shops/pancake/shop.tres")
@@ -149,12 +149,33 @@ func test_full_previous_first_shop_can_recruit_into_the_new_fifth_place() -> voi
 	var current := ShopRules.new(load("res://content/shops/pancake/shop.tres"),42)
 	check_eq(current.load_dict(old.to_dict(),true),"","restore the full previous team")
 	check_eq(current.workers.size(),4,"retain the player's full team")
-	check_eq(current.staff_slots(),5,"the previous bagging purchase opens the new place")
+	check_eq(current.staff_slots(),6,"the previous bagging purchase opens the new place")
 	check_eq(current.hire_cost(),300,"the additional paid tier makes the new place usable")
 	check_eq(current.hire(),"","fill the fifth place through normal hiring")
-	check_eq(current.workers.size(),5,"the previous save can use all five places")
+	check_eq(current.workers.size(),5,"the previous save retains access to the fifth place")
+	check_eq(current.hire(),"","a team without the historical gift can also hire its sixth worker")
+	check_eq(current.workers.size(),6,"all six slots usable on a legacy team")
 
 func cleanup() -> void:
 	for path in paths:
 		for file in DirAccess.get_files_at(path.get_base_dir()):
 			if file.begins_with(path.get_file()): DirAccess.remove_absolute(path.get_base_dir().path_join(file))
+
+func test_bagging_line_upgrade_is_purchased_once_and_survives_restore() -> void:
+	var r := _open(load("res://content/shops/pancake/shop.tres"),"rear_equipment")
+	check(not r.upgrade("bag").is_empty(),"the line upgrade requires bagging")
+	for station in ["fryer","topping","bag"]: check_eq(r.unlock(station),"","unlock "+station)
+	var cost := r.upgrade_cost("bag")
+	check_eq(cost,75,"late upgrade has its own price")
+	r.gold = cost-1
+	check(not r.upgrade("bag").is_empty(),"insufficient funds")
+	check_eq(r.gold,float(cost-1),"a failed purchase does not charge")
+	r.gold = cost
+	check_eq(r.upgrade("bag"),"","buy from the bagging station")
+	check_eq(r.gold,0.0,"the cost is charged once")
+	r.gold = cost
+	check(not r.upgrade("bag").is_empty(),"cannot buy past maximum")
+	check_eq(r.gold,float(cost),"repeat purchase does not charge")
+	check_eq(r.load_dict(r.to_dict()),"","reload purchased upgrade")
+	for id in ["soy_milk","rear_equipment","fryer","topping","roll","bag"]:
+		check_eq(r.mods.value("speed",1.0,id),1.25,"one persistent speed gain for "+id)

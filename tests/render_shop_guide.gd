@@ -400,19 +400,19 @@ func _pancake_flyer_notice() -> void:
 	owner.clock += 0.5
 	guide.refresh(0.0)
 	_check(owner.waiting_customers().size() >= 2 and guide.active.is_empty(), "有两位未交餐顾客时重置缺客计时")
-	# Resolve the test queue at the existing service boundary before the next quiet spell.
-	owner.run(120.0)
-	if owner.waiting_customers().size() >= 2:
-		_run_until(func() -> bool: return owner.waiting_customers().size() < 2, 120.0)
+	# Isolate the notice condition from the random schedule. Serve both real
+	# guests, then exercise a sustained gap with the normal shop clock.
+	service.arrivals._state.left = 60.0
+	_run_until(func() -> bool: return owner.waiting_customers().is_empty() and owner.worker_idle(owner.workers[0]), 40.0)
 	guide.restart()
 	guide.refresh(0.0)
 	hud.open_page("staff")
 	guide.refresh(0.0)
-	owner.clock += 8.0
+	for tick in 80: view._process(0.1)
 	hud.open_page("shop")
 	guide.refresh(0.0)
 	_check(guide.active.is_empty(), "员工页停留时间不计入缺客提示")
-	_run_until(func() -> bool: return guide.active == NOTICE, 180.0)
+	_run_until(func() -> bool: return guide.active == NOTICE, 10.0)
 	_check(guide.active == NOTICE and guide._show_notice and not view.frozen() and guide._point == Vector2.INF,
 		"实际营业时持续缺客才显示非阻塞短提示")
 	_check(guide._bubble_text.text.contains("点前台免费发传单"), "短提示说明前台入口和发传单免费")
