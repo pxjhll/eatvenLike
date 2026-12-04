@@ -161,21 +161,13 @@ func cleanup() -> void:
 		for file in DirAccess.get_files_at(path.get_base_dir()):
 			if file.begins_with(path.get_file()): DirAccess.remove_absolute(path.get_base_dir().path_join(file))
 
-func test_bagging_line_upgrade_is_purchased_once_and_survives_restore() -> void:
-	var r := _open(load("res://content/shops/pancake/shop.tres"),"rear_equipment")
-	check(not r.upgrade("bag").is_empty(),"the line upgrade requires bagging")
-	for station in ["fryer","topping","bag"]: check_eq(r.unlock(station),"","unlock "+station)
-	var cost := r.upgrade_cost("bag")
-	check_eq(cost,75,"late upgrade has its own price")
-	r.gold = cost-1
-	check(not r.upgrade("bag").is_empty(),"insufficient funds")
-	check_eq(r.gold,float(cost-1),"a failed purchase does not charge")
-	r.gold = cost
-	check_eq(r.upgrade("bag"),"","buy from the bagging station")
-	check_eq(r.gold,0.0,"the cost is charged once")
-	r.gold = cost
-	check(not r.upgrade("bag").is_empty(),"cannot buy past maximum")
-	check_eq(r.gold,float(cost),"repeat purchase does not charge")
-	check_eq(r.load_dict(r.to_dict()),"","reload purchased upgrade")
-	for id in ["soy_milk","rear_equipment","fryer","topping","roll","bag"]:
-		check_eq(r.mods.value("speed",1.0,id),1.25,"one persistent speed gain for "+id)
+func test_bagging_has_no_upgrade_and_keeps_other_stations_at_their_own_speed() -> void:
+	var r := _open(load("res://content/shops/pancake/shop.tres"), "rear_equipment")
+	for station in ["fryer", "topping", "bag"]:
+		check_eq(r.unlock(station), "", "unlock " + station)
+	var balance := r.gold
+	check(r.track_of("bag") == null, "bagging offers no upgrade")
+	check(not r.upgrade("bag").is_empty(), "the purchase command is refused")
+	check_eq(r.gold, balance, "no coins are charged")
+	for id in ["soy_milk", "rear_equipment", "fryer", "topping", "roll", "bag"]:
+		check_eq(r.mods.value("speed", 1.0, id), 1.0, "opening bagging keeps the base speed of " + id)

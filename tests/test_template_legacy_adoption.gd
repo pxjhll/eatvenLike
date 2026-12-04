@@ -19,7 +19,6 @@ func test_active_legacy_snapshots_convert_to_one_valid_public_state_without_rese
 			if id == "tea": expected_seats.dine = maxi(4, int(expected_seats.dine))
 			check_eq(saved.outer.seats, expected_seats, id+": retain purchased seats and grant the current tea opening tier")
 			var expected_levels: Dictionary = old.levels.duplicate()
-			if id=="pancake": expected_levels["bag"] = 1
 			if id=="stirfry":
 				expected_levels.erase("plating")
 				expected_levels["staff/front"] = 0
