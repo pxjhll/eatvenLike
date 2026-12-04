@@ -2042,54 +2042,6 @@ starts_unlocked = true
 description = "在柜台上把饼卷好，递给客人"
 icon = "res://art/pancake/icons/roll.png"
 
-[sub_resource type="Resource" id="Speed_soy_milk"]
-script = ExtResource("7_f53vs")
-kind = "speed"
-target = "soy_milk"
-value = 1.25
-
-[sub_resource type="Resource" id="Speed_rear_equipment"]
-script = ExtResource("7_f53vs")
-kind = "speed"
-target = "rear_equipment"
-value = 1.25
-
-[sub_resource type="Resource" id="Speed_fryer"]
-script = ExtResource("7_f53vs")
-kind = "speed"
-target = "fryer"
-value = 1.25
-
-[sub_resource type="Resource" id="Speed_topping"]
-script = ExtResource("7_f53vs")
-kind = "speed"
-target = "topping"
-value = 1.25
-
-[sub_resource type="Resource" id="Speed_roll"]
-script = ExtResource("7_f53vs")
-kind = "speed"
-target = "roll"
-value = 1.25
-
-[sub_resource type="Resource" id="Speed_bag"]
-script = ExtResource("7_f53vs")
-kind = "speed"
-target = "bag"
-value = 1.25
-
-[sub_resource type="Resource" id="Level_service_speed"]
-script = ExtResource("8_wn2x6")
-cost = 75
-effects = Array[ExtResource("7_f53vs")]([SubResource("Speed_soy_milk"), SubResource("Speed_rear_equipment"), SubResource("Speed_fryer"), SubResource("Speed_topping"), SubResource("Speed_roll"), SubResource("Speed_bag")])
-
-[sub_resource type="Resource" id="Track_service_speed"]
-script = ExtResource("9_u2yoc")
-id = "level"
-display_name = "全线提速"
-effect_label = "六个工位加工速度 +25%"
-levels = Array[ExtResource("8_wn2x6")]([SubResource("Level_service_speed")])
-
 [sub_resource type="Resource" id="Resource_8qa82"]
 script = ExtResource("21_c0lsj")
 id = "bag"
@@ -2101,8 +2053,7 @@ params = {
 "unit": "份"
 }
 unlock_cost = 300
-tracks = Array[ExtResource("9_u2yoc")]([SubResource("Track_service_speed")])
-description = "约四成订单需要装袋，加价 25%。升级后，豆浆、摊饼、炸薄脆、加料、卷饼和装袋的加工速度提高 25%。"
+description = "柜台上放手提袋和餐盒：约 4 成客人要装袋，这一份贵 25%"
 icon = "res://art/pancake/icons/bag.png"
 
 [resource]
